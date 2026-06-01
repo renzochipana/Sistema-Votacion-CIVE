@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>U-VOTO - Portal de Votación</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/style.css">
+  <style>
+    :root {
+      --primary: #123a5c;
+      --primary-dark: #09263f;
+      --primary-soft: #eef3f7;
+      --accent: #c5a46a;
+      --surface: #ffffff;
+      --background: #f5f6f4;
+      --text-main: #0f172a;
+      --text-muted: #5f6f72;
+      --border: #dfe4e7;
+      --border-strong: #c8d0d6;
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.08);
+      --shadow-md: 0 10px 24px rgba(15, 23, 42, 0.08);
+    }
+
+    body {
+      display: block;
+      padding: 0;
+      margin: 0;
+      background: var(--background);
+      font-family: 'Outfit', sans-serif;
+      color: var(--text-main);
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background: linear-gradient(180deg, #f1f4f6 0%, #faf9f5 44%, #f5f6f4 100%);
+    }
+
+    .portal-header {
+      background: rgba(255, 255, 255, 0.96);
+      padding: 14px 36px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .portal-header .brand {
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--primary-dark);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      letter-spacing: 0;
+    }
+
+    .portal-header .brand img {
+      width: 38px;
+      height: 38px;
+      object-fit: contain;
+      display: block;
+    }
+
+    .portal-header .user-info {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .portal-header .user-info > div {
+      text-align: right;
+    }
+
+    .portal-header .user-name {
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--text-main);
+    }
+
+    .portal-header .user-carrera {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .portal-header .logout-btn {
+      width: auto;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 10px 16px;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      font-family: 'Outfit', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: none;
+      transition: background 0.2s, border-color 0.2s;
+    }
+
+    .portal-header .logout-btn:hover {
+      background: #faf9f5;
+      border-color: var(--border-strong);
+      transform: none;
+      box-shadow: none;
+    }
+
+    .progress-container {
+      max-width: 980px;
+      margin: 34px auto 0;
+      padding: 0 24px;
+    }
+
+    .progress-steps {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    .progress-step {
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 62px;
+    }
+
+    .step-circle {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: #eef3f2;
+      border: 1px solid var(--border-strong);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 13px;
+      color: var(--text-muted);
+      flex: 0 0 auto;
+    }
+
+    .step-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      text-align: left;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+
+    .progress-step.active {
+      background: var(--surface);
+      border-color: var(--primary);
+      box-shadow: 0 6px 16px rgba(18, 58, 92, 0.1);
+    }
+
+    .progress-step.active .step-circle {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: white;
+    }
+
+    .progress-step.active .step-label {
+      color: var(--primary-dark);
+    }
+
+    .progress-step.done .step-circle {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary-dark);
+    }
+
+    .progress-step.done .step-label {
+      color: var(--text-main);
+    }
+
+    .portal-body {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 34px 24px 64px;
+    }
+
+    .step-title {
+      margin-bottom: 24px;
+    }
+
+    .step-title h2 {
+      font-size: 30px;
+      color: var(--text-main);
+      margin: 0 0 8px;
+      font-weight: 800;
+      letter-spacing: 0;
+      text-align: left;
+    }
+
+    .step-title p {
+      color: var(--text-muted);
+      font-size: 15px;
+      font-weight: 500;
+      margin: 0;
+      text-align: left;
+    }
+
+    .party-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 30px;
+    }
+
+    .party-card {
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      text-align: left;
+      box-shadow: var(--shadow-sm);
+      transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      min-height: 254px;
+    }
+
+    .party-card:hover {
+      box-shadow: var(--shadow-md);
+      border-color: var(--border-strong);
+    }
+
+    .party-card.selected {
+      border-color: var(--primary);
+      background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(18, 58, 92, 0.1), var(--shadow-sm);
+    }
+
+    .party-card.selected::before {
+      content: '';
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--primary);
+      box-shadow: 0 0 0 3px #ffffff;
+    }
+
+    .party-card.selected::after {
+      content: '';
+      position: absolute;
+      top: 18px;
+      right: 22px;
+      width: 5px;
+      height: 10px;
+      border: solid #ffffff;
+      border-width: 0 2px 2px 0;
+      transform: rotate(45deg);
+    }
+
+    .candidate-media {
+      width: 100%;
+      aspect-ratio: 1.35;
+      border-radius: 12px;
+      background: #f1f5f4;
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 16px;
+      overflow: hidden;
+    }
+
+    .party-card .candidate-photo {
+      width: 86px;
+      height: 86px;
+      border-radius: 16px;
+      object-fit: contain;
+    }
+
+    .party-card .candidate-name {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 10px;
+      line-height: 1.25;
+      padding-right: 4px;
+    }
+
+    .party-card .party-info {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: auto;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      width: 100%;
+    }
+
+    .party-card.selected .candidate-media {
+      background: var(--primary-soft);
+      border-color: #b9c7d2;
+    }
+
+    .party-card.selected .party-info {
+      border-top-color: #ccd6dd;
+    }
+
+    .party-card.selected .party-info::after {
+      content: 'Opción marcada';
+      margin-left: auto;
+      color: var(--primary-dark);
+      font-size: 11px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .party-card .party-name {
+      font-size: 13px;
+      color: var(--text-muted);
+      font-weight: 700;
+      line-height: 1.3;
+    }
+
+    .nav-buttons {
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      max-width: 560px;
+      margin: 0 auto;
+    }
+
+    .btn-prev,
+    .btn-next {
+      width: auto;
+      padding: 14px 24px;
+      border-radius: var(--radius-md);
+      font-family: 'Outfit', sans-serif;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background 0.2s, border-color 0.2s, box-shadow 0.2s;
+      border: 1px solid transparent;
+      letter-spacing: 0;
+      box-shadow: none;
+    }
+
+    .btn-prev {
+      background: var(--surface);
+      color: var(--text-main);
+      border-color: var(--border);
+    }
+
+    .btn-prev:hover {
+      background: #faf9f5;
+      border-color: var(--border-strong);
+      transform: none;
+      box-shadow: none;
+    }
+
+    .btn-next {
+      background: var(--primary);
+      color: white;
+      flex: 1;
+      border-color: var(--primary);
+    }
+
+    .btn-next:hover:not(:disabled) {
+      background: var(--primary-dark);
+      transform: none;
+      box-shadow: 0 10px 20px rgba(18, 58, 92, 0.18);
+    }
+
+    .btn-next:disabled {
+      background: #d6dfdd;
+      border-color: #d6dfdd;
+      color: #70807d;
+      box-shadow: none;
+      cursor: not-allowed;
+      opacity: 1;
+    }
+
+    .summary-container {
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      padding: 0;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 24px;
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    .summary-header {
+      padding: 22px 24px;
+      border-bottom: 1px solid var(--border);
+      background: #faf9f5;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    .summary-header h3 {
+      margin: 0 0 6px;
+      font-size: 18px;
+      color: var(--text-main);
+      font-weight: 800;
+    }
+
+    .summary-header p {
+      margin: 0;
+      text-align: left;
+      color: var(--text-muted);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .summary-date {
+      flex: 0 0 auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      background: #ffffff;
+      text-align: right;
+    }
+
+    .summary-date-label {
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 4px;
+    }
+
+    .summary-date-value {
+      color: var(--text-main);
+      font-size: 13px;
+      font-weight: 800;
+      line-height: 1.25;
+    }
+
+    .summary-list {
+      padding: 0 24px;
+    }
+
+    .summary-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 18px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .summary-item:last-child {
+      border-bottom: none;
+    }
+
+    .summary-area {
+      font-size: 13px;
+      color: var(--text-muted);
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .summary-partido {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: transparent;
+      padding: 0;
+      border-radius: var(--radius-md);
+      border: none;
+      min-width: 260px;
+    }
+
+    .summary-partido img.foto {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      object-fit: contain;
+      background: white;
+      border: 1px solid var(--border);
+    }
+
+    .summary-partido .nombre {
+      font-weight: 800;
+      color: var(--text-main);
+      font-size: 15px;
+      line-height: 1.2;
+    }
+
+    .summary-partido .partido-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 700;
+      margin-top: 3px;
+    }
+
+    .summary-notice {
+      margin: 0;
+      padding: 16px 24px;
+      background: #faf9f5;
+      border-top: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 600;
+      text-align: left;
+      line-height: 1.5;
+    }
+
+    .btn-confirm {
+      display: block;
+      width: 100%;
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 16px 28px;
+      border-radius: var(--radius-md);
+      font-size: 16px;
+      font-weight: 800;
+      background: var(--text-main);
+      color: white;
+      box-shadow: none;
+      transition: background 0.2s, box-shadow 0.2s;
+      border: none;
+      cursor: pointer;
+      font-family: 'Outfit', sans-serif;
+    }
+
+    .btn-confirm:hover {
+      transform: none;
+      box-shadow: 0 10px 22px rgba(15, 23, 42, 0.2);
+      background: #020617;
+    }
+
+    .already-voted {
+      background: transparent;
+      padding: 48px 36px;
+      text-align: center;
+      box-shadow: none;
+      border: none;
+    }
+
+    .already-voted .check-img {
+      width: 160px;
+      height: 160px;
+      margin: 0 auto 24px;
+    }
+
+    .already-voted h3 {
+      color: var(--primary-dark);
+      font-size: 26px;
+      margin: 0 0 12px;
+      font-weight: 800;
+    }
+
+    .already-voted p {
+      color: var(--text-muted);
+      margin-bottom: 0;
+      font-size: 15px;
+      line-height: 1.6;
+      max-width: 520px;
+      margin: 0 auto;
+      text-align: center;
+    }
+
+    @media (max-width: 768px) {
+      .portal-header {
+        padding: 14px 18px;
+        align-items: flex-start;
+        gap: 14px;
+        flex-direction: column;
+      }
+
+      .portal-header .user-info {
+        width: 100%;
+        justify-content: space-between;
+      }
+
+      .portal-header .user-info > div {
+        text-align: left;
+      }
+
+      .progress-steps {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .portal-body {
+        padding-top: 28px;
+      }
+
+      .step-title h2 {
+        font-size: 25px;
+      }
+
+      .party-grid {
+        grid-template-columns: 1fr;
+        gap: 14px;
+      }
+
+      .summary-item {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+      }
+
+      .summary-partido {
+        width: 100%;
+        min-width: 0;
+        box-sizing: border-box;
+      }
+
+      .summary-header {
+        flex-direction: column;
+      }
+
+      .summary-date {
+        width: 100%;
+        text-align: left;
+      }
+
+      .nav-buttons {
+        flex-direction: column;
+      }
+
+      .btn-prev,
+      .btn-next {
+        width: 100%;
+        padding: 14px 18px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="portal-header">
+    <div class="brand">
+      <img src="/static/img/logo_ucsm.png" alt="UCSM">
+      <span>U-VOTO UCSM</span>
+    </div>
+    <div class="user-info">
+      <div>
+        <div class="user-name" id="userName">Cargando...</div>
+        <div class="user-carrera" id="userCarrera"></div>
+      </div>
+      <button class="logout-btn" onclick="cerrarSesion()">Cerrar sesión</button>
+    </div>
+  </header>
+
+  <div class="progress-container" id="progressContainer">
+    <div class="progress-steps">
+      <div class="progress-step active" id="step-ind-0">
+        <div class="step-circle">1</div>
+        <div class="step-label">Asamblea Universitaria</div>
+      </div>
+      <div class="progress-step" id="step-ind-1">
+        <div class="step-circle">2</div>
+        <div class="step-label">Consejo Universitario</div>
+      </div>
+      <div class="progress-step" id="step-ind-2">
+        <div class="step-circle">3</div>
+        <div class="step-label">Consejo de Facultad</div>
+      </div>
+      <div class="progress-step" id="step-ind-3">
+        <div class="step-circle">4</div>
+        <div class="step-label">Confirmación</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="portal-body">
+    <div class="already-voted" id="alreadyVoted" style="display:none;">
+      <img class="check-img" src="https://img.icons8.com/fluency/96/checkmark.png" alt="Completado">
+      <h3>Tu voto ya fue registrado</h3>
+      <p>Gracias por participar en las elecciones estudiantiles.</p>
+    </div>
+
+    <div id="wizardSection">
+      <div class="step-title" id="stepTitle">
+        <h2>Asamblea Universitaria</h2>
+        <p>Elige una opción para este órgano de gobierno.</p>
+      </div>
+
+      <div class="party-grid" id="partyGrid"></div>
+
+      <div class="nav-buttons" id="navButtons">
+        <button class="btn-prev" id="btnPrev" onclick="pasoAnterior()" style="visibility:hidden;">Volver</button>
+        <button class="btn-next" id="btnNext" onclick="pasoSiguiente()" disabled>Selecciona una opción</button>
+      </div>
+
+      <div id="summarySection" style="display:none;">
+        <div class="summary-container" id="summaryContent"></div>
+        <button class="btn btn-confirm" id="btnConfirm" onclick="confirmarVotos()">Confirmar voto</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+  const AREAS = [
+    { key: 'asamblea', nombre: 'Asamblea Universitaria' },
+    { key: 'consejo_uni', nombre: 'Consejo Universitario' },
+    { key: 'consejo_fac', nombre: 'Consejo de Facultad' }
+  ];
+
+  let estudianteData = null;
+  let pasoActual = 0;
+  let selecciones = {};
+  let candidatosPorArea = {};
+
+  const stored = localStorage.getItem('estudiante');
+  if (!stored) {
+    window.location.href = 'login.html';
+  } else {
+    estudianteData = JSON.parse(stored);
+    document.getElementById('userName').textContent = estudianteData.nombre;
+    document.getElementById('userCarrera').textContent = estudianteData.carrera;
+
+    fetch('/verificar-voto/' + estudianteData.id)
+      .then(r => r.json())
+      .then(data => {
+        if (data.voto_completo) {
+          mostrarYaVoto();
+        } else {
+          cargarPaso(0);
+        }
+      })
+      .catch(() => cargarPaso(0));
+  }
+
+  function mostrarYaVoto() {
+    document.getElementById('alreadyVoted').style.display = 'block';
+    document.getElementById('wizardSection').style.display = 'none';
+    document.getElementById('progressContainer').style.display = 'none';
+  }
+
+  async function cargarPaso(paso) {
+    pasoActual = paso;
+    actualizarProgreso();
+
+    if (paso >= 3) {
+      mostrarResumen();
+      return;
+    }
+
+    const area = AREAS[paso];
+
+    document.getElementById('stepTitle').innerHTML = `
+      <h2>${area.nombre}</h2>
+      <p>Elige una opción para este órgano de gobierno.</p>
+    `;
+    document.getElementById('stepTitle').style.display = 'block';
+    document.getElementById('partyGrid').style.display = 'grid';
+    document.getElementById('navButtons').style.display = 'flex';
+    document.getElementById('summarySection').style.display = 'none';
+
+    document.getElementById('btnPrev').style.visibility = paso === 0 ? 'hidden' : 'visible';
+
+    if (!candidatosPorArea[area.key]) {
+      try {
+        const res = await fetch('/candidatos-por-area/' + area.key);
+        candidatosPorArea[area.key] = await res.json();
+      } catch (err) {
+        console.error('Error cargando candidatos:', err);
+        return;
+      }
+    }
+
+    renderizarCandidatos(area.key);
+    actualizarBotonSiguiente();
+  }
+
+  function renderizarCandidatos(areaKey) {
+    const grid = document.getElementById('partyGrid');
+    grid.innerHTML = '';
+    const candidatos = candidatosPorArea[areaKey] || [];
+
+    candidatos.forEach(c => {
+      const card = document.createElement('div');
+      card.className = 'party-card';
+
+      if (selecciones[areaKey] && selecciones[areaKey].candidato_id === c.id) {
+        card.classList.add('selected');
+      }
+
+      card.onclick = () => {
+        selecciones[areaKey] = {
+          partido_id: c.partido_id,
+          partido_nombre: c.partido_nombre,
+          partido_logo: c.partido_logo,
+          candidato_id: c.id,
+          candidato_nombre: c.nombre,
+          candidato_foto: c.imagen_url,
+          area: areaKey
+        };
+        renderizarCandidatos(areaKey);
+        actualizarBotonSiguiente();
+      };
+
+      card.innerHTML = `
+        <div class="candidate-media">
+          <img class="candidate-photo" src="${c.partido_logo}" alt="${c.partido_nombre}">
+        </div>
+        <div class="candidate-name">${c.nombre}</div>
+        <div class="party-info">
+          <span class="party-name">${c.partido_nombre}</span>
+        </div>
+      `;
+      grid.appendChild(card);
+    });
+  }
+
+  function actualizarBotonSiguiente() {
+    const btn = document.getElementById('btnNext');
+    const areaKey = AREAS[pasoActual] ? AREAS[pasoActual].key : null;
+
+    if (areaKey && selecciones[areaKey]) {
+      btn.disabled = false;
+      btn.textContent = pasoActual < 2 ? 'Continuar' : 'Revisar selección';
+    } else {
+      btn.disabled = true;
+      btn.textContent = 'Selecciona una opción';
+    }
+  }
+
+  function actualizarProgreso() {
+    for (let i = 0; i <= 3; i++) {
+      const el = document.getElementById('step-ind-' + i);
+      el.className = 'progress-step';
+      if (i < pasoActual) el.classList.add('done');
+      if (i === pasoActual) el.classList.add('active');
+    }
+  }
+
+  function pasoAnterior() {
+    if (pasoActual > 0) cargarPaso(pasoActual - 1);
+  }
+
+  function pasoSiguiente() {
+    if (pasoActual < 3) cargarPaso(pasoActual + 1);
+  }
+
+  function mostrarResumen() {
+    document.getElementById('stepTitle').innerHTML = `
+      <h2>Resumen de votación</h2>
+      <p>Confirma que las opciones marcadas correspondan a tu elección.</p>
+    `;
+    document.getElementById('partyGrid').style.display = 'none';
+    document.getElementById('navButtons').style.display = 'none';
+    document.getElementById('summarySection').style.display = 'block';
+
+    const cont = document.getElementById('summaryContent');
+    const fechaRevision = new Date().toLocaleString('es-PE', {
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit'
+    });
+
+    let html = `
+      <div class="summary-header">
+        <div>
+          <h3>Revisión</h3>
+          <p>Revisa cada registro antes de confirmar el envío de tu voto.</p>
+        </div>
+        <div class="summary-date">
+          <div class="summary-date-label">Revisión</div>
+          <div class="summary-date-value">${fechaRevision}</div>
+        </div>
+      </div>
+      <div class="summary-list">
+    `;
+
+    AREAS.forEach((area) => {
+      const sel = selecciones[area.key];
+      if (sel) {
+        html += `
+          <div class="summary-item">
+            <div class="summary-area">${area.nombre}</div>
+            <div class="summary-partido">
+              <img class="foto" src="${sel.partido_logo}" alt="${sel.partido_nombre}">
+              <div>
+                <div class="nombre">${sel.candidato_nombre}</div>
+                <div class="partido-label">${sel.partido_nombre}</div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+    });
+
+    html += `
+      </div>
+      <p class="summary-notice">Al confirmar, el sistema registrará tu voto de forma anónima y segura. Después del envío no podrás modificar esta selección.</p>
+    `;
+
+    cont.innerHTML = html;
+
+    const backBtn = document.createElement('button');
+    backBtn.className = 'btn-prev';
+    backBtn.textContent = 'Modificar selección';
+    backBtn.style.display = 'block';
+    backBtn.style.margin = '0 auto 16px';
+    backBtn.onclick = () => cargarPaso(0);
+
+    const summary = document.getElementById('summarySection');
+    if (!document.getElementById('backToEdit')) {
+      backBtn.id = 'backToEdit';
+      summary.insertBefore(backBtn, summary.firstChild);
+    }
+  }
+
+  async function confirmarVotos() {
+    const btn = document.getElementById('btnConfirm');
+    btn.textContent = 'Registrando voto...';
+    btn.disabled = true;
+
+    const votosArray = AREAS.map(area => ({
+      area: area.key,
+      partido_id: selecciones[area.key].partido_id,
+      candidato_id: selecciones[area.key].candidato_id
+    }));
+
+    try {
+      const res = await fetch('/votar', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          estudiante_id: estudianteData.id,
+          votos: votosArray
+        })
+      });
+
+      const data = await res.json();
+
+      if (res.ok) {
+        estudianteData.voto_completo = true;
+        localStorage.setItem('estudiante', JSON.stringify(estudianteData));
+        mostrarYaVoto();
+      } else {
+        alert(data.error || 'Error al registrar votos');
+        btn.textContent = 'Confirmar voto';
+        btn.disabled = false;
+      }
+    } catch (err) {
+      alert('Error de conexión con el servidor');
+      btn.textContent = 'Confirmar voto';
+      btn.disabled = false;
+    }
+  }
+
+  function cerrarSesion() {
+    localStorage.removeItem('estudiante');
+    window.location.href = 'login.html';
+  }
+</script>
+
+</body>
+</html>

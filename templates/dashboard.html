@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>U-VOTO - Dashboard Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/style.css">
+  <style>body { display: block; padding: 0; background: #f0f4f8; }</style>
+</head>
+<body>
+
+<div class="app-layout">
+  <aside class="sidebar">
+    <div class="sidebar-brand">U-VOTO UCSM</div>
+    <ul class="sidebar-nav">
+      <li><a href="dashboard.html" class="active">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-4 0a1 1 0 01-1-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 01-1 1"></path></svg>
+        Dashboard</a></li>
+      <li><a href="estudiantes.html">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+        Estudiantes</a></li>
+      <li><a href="candidatos.html">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
+        Candidatos</a></li>
+      <li><a href="resultados.html">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+        Resultados</a></li>
+    </ul>
+    <div class="sidebar-footer">
+      <a href="login.html" onclick="localStorage.removeItem('admin')">Cerrar Sesion</a>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <div class="page-header">
+      <h1>Panel de Administracion</h1>
+      <p>Vista general del sistema de votacion U-VOTO UCSM</p>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon blue">
+          <img src="/static/img/iconos/estudiantes.png" alt="Estudiantes" style="width: 56px; height: 56px; object-fit: contain;">
+        </div>
+        <div class="stat-value" id="statEstudiantes">--</div>
+        <div class="stat-label">Estudiantes Registrados</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon teal">
+          <img src="/static/img/iconos/votos.png" alt="Votos" style="width: 56px; height: 56px; object-fit: contain;">
+        </div>
+        <div class="stat-value" id="statVotaron">--</div>
+        <div class="stat-label">Estudiantes que Votaron</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon green">
+          <img src="/static/img/iconos/partidos.png" alt="Partidos" style="width: 56px; height: 56px; object-fit: contain;">
+        </div>
+        <div class="stat-value" id="statPartidos">--</div>
+        <div class="stat-label">Partidos Politicos</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon amber">
+          <img src="/static/img/iconos/participacion.png" alt="Participación" style="width: 56px; height: 56px; object-fit: contain;">
+        </div>
+        <div class="stat-value" id="statParticipacion">--</div>
+        <div class="stat-label">Participacion</div>
+      </div>
+    </div>
+
+
+  </main>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  fetch('/estadisticas')
+    .then(res => res.json())
+    .then(data => {
+      document.getElementById('statEstudiantes').textContent = data.total_estudiantes;
+      document.getElementById('statVotaron').textContent = data.estudiantes_que_votaron;
+      document.getElementById('statPartidos').textContent = data.total_partidos;
+      document.getElementById('statParticipacion').textContent = data.participacion + '%';
+    })
+    .catch(() => {});
+});
+</script>
+
+</body>
+</html>

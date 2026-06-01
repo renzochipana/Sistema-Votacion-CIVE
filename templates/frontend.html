@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>U-Voto: Votación Segura</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* Estilos extra para la vista todo en uno */
+    section { margin-bottom: 40px; padding-bottom: 20px; border-bottom: 1px solid var(--border-color); }
+    section:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+  </style>
+  <script>
+    async function registrarEstudiante() {
+      const nombre = document.getElementById('nombre').value;
+      const correo = document.getElementById('correo').value;
+      const response = await fetch('/registro', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ nombre, correo })
+      });
+      const data = await response.json();
+      alert(data.message || data.error);
+    }
+
+    async function votar() {
+      const estudianteId = document.getElementById('estudianteId').value;
+      const candidatoId = document.getElementById('candidatoId').value;
+      const voto = document.getElementById('voto').value;
+      const response = await fetch('/votar', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ estudiante_id: estudianteId, candidato_id: candidatoId, voto })
+      });
+      const data = await response.json();
+      alert(data.message || data.error);
+    }
+
+    async function obtenerCandidatos() {
+      const response = await fetch('/candidatos');
+      const candidatos = await response.json();
+      const listaCandidatos = document.getElementById('listaCandidatos');
+      listaCandidatos.innerHTML = ''; 
+      candidatos.forEach(candidato => {
+        const li = document.createElement('li');
+        li.textContent = `ID: ${candidato.id} - Nombre: ${candidato.nombre} - ${candidato.descripcion}`;
+        listaCandidatos.appendChild(li);
+      });
+    }
+
+    async function obtenerResultados() {
+      try {
+        const response = await fetch('/resultados');
+        const data = await response.json();
+        const listaResultados = document.getElementById('listaResultados');
+        listaResultados.innerHTML = '';
+        if (data.error) {
+          listaResultados.innerHTML = `<li><span style="color:red">Error: ${data.error}</span></li>`;
+          return;
+        }
+        
+        let html = `<li><strong>Total de votos: ${data.total_votos}</strong></li>`;
+        html += `<li><strong>Conteo por candidato:</strong><ul>`;
+        Object.entries(data.conteo_por_candidato).forEach(([candidato, votos]) => {
+          html += `<li>${candidato}: ${votos} votos</li>`;
+        });
+        html += `</ul></li>`;
+        
+        html += `<li><strong>Detalles de votos (Desencriptados):</strong><ul>`;
+        data.votos_detallados.forEach(voto => {
+          if (voto.error) {
+            html += `<li><span style="color:red">Error en estudiante ${voto.estudiante_id}</span></li>`;
+          } else {
+            html += `<li>Estudiante ID ${voto.estudiante_id} votó por ${voto.candidato_nombre}</li>`;
+          }
+        });
+        html += `</ul></li>`;
+        
+        listaResultados.innerHTML = html;
+      } catch (error) {
+        document.getElementById('listaResultados').innerHTML = '<li><span style="color:red">Error al cargar resultados</span></li>';
+      }
+    }
+  </script>
+</head>
+<body>
+  <div class="container wide">
+    <div class="icon-circle" style="margin-bottom: 10px;">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"></path></svg>
+    </div>
+    <h1>U-Voto: Modo Pruebas (Todo en uno)</h1>
+    <p>Esta es la página de pruebas donde puedes hacer todas las acciones desde una sola vista.</p>
+
+    <section>
+      <h3>1. Registrar Estudiante</h3>
+      <div class="input-group">
+        <input type="text" id="nombre" placeholder="Nombre completo" required>
+        <input type="email" id="correo" placeholder="Correo electrónico" required style="margin-top: 10px;">
+      </div>
+      <button onclick="registrarEstudiante()">Registrar Estudiante</button>
+    </section>
+
+    <section>
+      <h3>2. Ver Candidatos (IDs)</h3>
+      <button onclick="obtenerCandidatos()" style="background-color: #525252;">Cargar Candidatos</button>
+      <ul id="listaCandidatos" style="margin-top: 15px;"></ul>
+    </section>
+
+    <section>
+      <h3>3. Emitir Voto</h3>
+      <div class="input-group">
+        <input type="text" id="estudianteId" placeholder="ID del Estudiante" required>
+        <input type="text" id="candidatoId" placeholder="ID del Candidato" required style="margin-top: 10px;">
+        <input type="text" id="voto" placeholder="Nombre del Candidato (se cifrará)" required style="margin-top: 10px;">
+      </div>
+      <button onclick="votar()">Enviar Voto Encriptado</button>
+    </section>
+
+    <section>
+      <h3>4. Ver Resultados (Desencriptar)</h3>
+      <button onclick="obtenerResultados()" style="background-color: #198038;">Ver Resultados Finales</button>
+      <ul id="listaResultados" style="margin-top: 15px;"></ul>
+    </section>
+    
+    <a href="login.html" class="back-link">Ir a la aplicación real (Login)</a>
+  </div>
+</body>
+</html>

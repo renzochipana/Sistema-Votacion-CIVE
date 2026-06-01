@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>U-VOTO - Candidatos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/style.css">
+  <style>
+    body { display: block; padding: 0; background: #f0f4f8; }
+    .area-section { margin-bottom: 32px; }
+    .area-title { font-size: 18px; font-weight: 700; color: #0f172a; margin-bottom: 16px; padding-bottom: 10px; border-bottom: 2px solid #e2e8f0; }
+    .candidates-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 16px; }
+    .cand-card { background: white; border-radius: 16px; padding: 20px 14px; text-align: center; box-shadow: 0 2px 6px rgba(0,0,0,0.04); }
+    .cand-card img.foto { width: 110px; height: 110px; border-radius: 50%; object-fit: cover; margin-bottom: 10px; border: 3px solid #e2e8f0; }
+    .cand-card .name { font-weight: 600; font-size: 14px; color: #0f172a; margin-bottom: 8px; }
+    .cand-card .party-row { display: flex; align-items: center; justify-content: center; gap: 6px; }
+    .cand-card .party-row img { width: 20px; height: 20px; }
+    .cand-card .party-row span { font-size: 12px; color: #475569; font-weight: 600; }
+  </style>
+</head>
+<body>
+
+<div class="app-layout">
+  <aside class="sidebar">
+    <div class="sidebar-brand">U-VOTO UCSM</div>
+    <ul class="sidebar-nav">
+      <li><a href="dashboard.html">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-4 0a1 1 0 01-1-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 01-1 1"></path></svg>
+        Dashboard</a></li>
+      <li><a href="estudiantes.html">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+        Estudiantes</a></li>
+      <li><a href="candidatos.html" class="active">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
+        Candidatos</a></li>
+      <li><a href="resultados.html">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+        Resultados</a></li>
+    </ul>
+    <div class="sidebar-footer">
+      <a href="login.html" onclick="localStorage.removeItem('admin')">Cerrar Sesion</a>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <div class="page-header">
+      <h1>Candidatos Oficiales</h1>
+    </div>
+
+    <div class="content-card full-width" id="contenedor">
+      <p style="text-align:center;">Cargando...</p>
+    </div>
+  </main>
+</div>
+
+<script>
+const areaNombres = {
+  asamblea: 'Asamblea Universitaria',
+  consejo_uni: 'Consejo Universitario',
+  consejo_fac: 'Consejo de Facultad',
+  centro_fed: 'Centro Federado'
+};
+
+document.addEventListener('DOMContentLoaded', () => {
+  fetch('/candidatos')
+    .then(res => res.json())
+    .then(candidatos => {
+      const cont = document.getElementById('contenedor');
+      cont.innerHTML = '';
+
+      const areas = ['asamblea', 'consejo_uni', 'consejo_fac'];
+
+      areas.forEach(area => {
+        const filtered = candidatos.filter(c => c.area === area);
+        if (filtered.length === 0) return;
+
+        const section = document.createElement('div');
+        section.className = 'area-section';
+        section.innerHTML = '<div class="area-title">' + areaNombres[area] + '</div>';
+
+        const row = document.createElement('div');
+        row.className = 'candidates-row';
+
+        filtered.forEach(c => {
+          const card = document.createElement('div');
+          card.className = 'cand-card';
+          card.innerHTML = `
+            <img class="foto" src="${c.partido_logo}" alt="${c.partido_nombre}">
+            <div class="name">${c.nombre}</div>
+            <div class="party-row">
+              <span>${c.partido_nombre}</span>
+            </div>
+          `;
+          row.appendChild(card);
+        });
+
+        section.appendChild(row);
+        cont.appendChild(section);
+      });
+    })
+    .catch(() => {
+      document.getElementById('contenedor').innerHTML = '<p style="color:red;text-align:center;">Error al cargar</p>';
+    });
+});
+</script>
+
+</body>
+</html>

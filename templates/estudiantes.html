@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>U-VOTO · Estudiantes</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/style.css">
+  <style>
+    body { display: block; padding: 0; background: #f0f4f8; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    thead { background: #f8fafc; }
+    th { text-align: left; padding: 14px 16px; font-weight: 600; color: #334155; border-bottom: 2px solid #e2e8f0; font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px; }
+    td { padding: 14px 16px; border-bottom: 1px solid #f1f5f9; color: #475569; }
+    tr:hover td { background: #f8fafc; }
+    .badge { display: inline-block; padding: 5px 12px; border-radius: 4px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+    .badge-voted { background: #15803d; color: #ffffff; }
+    .badge-pending { background: #64748b; color: #ffffff; }
+  </style>
+</head>
+<body>
+
+<div class="app-layout">
+  <aside class="sidebar">
+    <div class="sidebar-brand">U-VOTO UCSM</div>
+    <ul class="sidebar-nav">
+      <li><a href="dashboard.html">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-4 0a1 1 0 01-1-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 01-1 1"></path></svg>
+        Dashboard</a></li>
+      <li><a href="estudiantes.html" class="active">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+        Estudiantes</a></li>
+      <li><a href="candidatos.html">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
+        Candidatos</a></li>
+      <li><a href="resultados.html">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+        Resultados</a></li>
+    </ul>
+    <div class="sidebar-footer">
+      <a href="login.html" onclick="localStorage.removeItem('admin')">Cerrar Sesión</a>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <div class="page-header">
+      <h1>Estudiantes Registrados</h1>
+      <p>Cuentas institucionales habilitadas para votación</p>
+    </div>
+
+    <div class="content-card full-width">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Nombre</th>
+            <th>Carrera</th>
+            <th>Correo Institucional</th>
+            <th>Estado</th>
+          </tr>
+        </thead>
+        <tbody id="tablaEstudiantes">
+          <tr><td colspan="5" style="text-align:center; padding:30px;">Cargando...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', async () => {
+  try {
+    const [estRes, resRes] = await Promise.all([
+      fetch('/estudiantes'),
+      fetch('/resultados')
+    ]);
+    const estudiantes = await estRes.json();
+    const resultados = await resRes.json();
+
+    // Crear set de estudiantes que ya votaron
+    const votaron = new Set(resultados.votos_detallados.map(v => v.estudiante_id));
+
+    const tbody = document.getElementById('tablaEstudiantes');
+    tbody.innerHTML = '';
+
+    estudiantes.forEach(est => {
+      const yaVoto = votaron.has(est.id);
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${est.id}</td>
+        <td><strong>${est.nombre}</strong></td>
+        <td>${est.carrera}</td>
+        <td>${est.correo}</td>
+        <td><span class="badge ${yaVoto ? 'badge-voted' : 'badge-pending'}">${yaVoto ? 'Ya votó' : 'Pendiente'}</span></td>
+      `;
+      tbody.appendChild(tr);
+    });
+  } catch (err) {
+    document.getElementById('tablaEstudiantes').innerHTML =
+      '<tr><td colspan="5" style="text-align:center;color:red;">Error al cargar datos</td></tr>';
+  }
+});
+</script>
+
+</body>
+</html>

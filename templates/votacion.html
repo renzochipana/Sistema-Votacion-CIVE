@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>U-VOTO · Emitir Voto</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <style>body { display: block; padding: 0; background: #f0f4f8; }</style>
+</head>
+<body>
+
+<div class="app-layout">
+  <aside class="sidebar">
+    <div class="sidebar-brand">U-VOTO</div>
+    <ul class="sidebar-nav">
+      <li><a href="dashboard.html">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-4 0a1 1 0 01-1-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 01-1 1"></path></svg>
+        Dashboard</a></li>
+      <li><a href="registro.html">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"></path></svg>
+        Registrar Votante</a></li>
+      <li><a href="votacion.html" class="active">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path></svg>
+        Emitir Voto</a></li>
+      <li><a href="candidatos.html">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+        Candidatos</a></li>
+      <li><a href="resultados.html">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+        Resultados</a></li>
+    </ul>
+    <div class="sidebar-footer">
+      <a href="login.html">Cerrar Sesión</a>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <div class="page-header">
+      <h1>Emitir Voto</h1>
+      <p>Seleccione un estudiante y un candidato para registrar el voto de forma segura</p>
+    </div>
+
+    <div class="content-card">
+      <div class="input-group">
+        <label for="estudianteSelect">Estudiante</label>
+        <select id="estudianteSelect">
+          <option value="">— Seleccionar estudiante —</option>
+        </select>
+      </div>
+      <div class="input-group">
+        <label for="candidatoSelect">Candidato</label>
+        <select id="candidatoSelect" onchange="mostrarNombreCandidato()">
+          <option value="">— Seleccionar candidato —</option>
+        </select>
+      </div>
+      <div class="input-group">
+        <label for="votoTexto">Voto</label>
+        <input type="text" id="votoTexto" readonly placeholder="El nombre del candidato aparecerá aquí">
+      </div>
+      <button class="btn btn-primary" onclick="emitirVoto()">Votar</button>
+    </div>
+  </main>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  fetch('/estudiantes')
+    .then(res => res.json())
+    .then(data => {
+      const sel = document.getElementById('estudianteSelect');
+      data.forEach(est => {
+        const opt = document.createElement('option');
+        opt.value = est.id;
+        opt.textContent = est.nombre || est.name || `Estudiante ${est.id}`;
+        sel.appendChild(opt);
+      });
+    })
+    .catch(err => console.error('Error cargando estudiantes:', err));
+
+  fetch('/candidatos')
+    .then(res => res.json())
+    .then(data => {
+      const sel = document.getElementById('candidatoSelect');
+      data.forEach(cand => {
+        const opt = document.createElement('option');
+        opt.value = cand.id;
+        opt.textContent = cand.nombre || cand.name || `Candidato ${cand.id}`;
+        sel.appendChild(opt);
+      });
+    })
+    .catch(err => console.error('Error cargando candidatos:', err));
+});
+
+function mostrarNombreCandidato() {
+  const candidatoId = document.getElementById('candidatoSelect').value;
+  const votoTexto = document.getElementById('votoTexto');
+
+  if (!candidatoId) {
+    votoTexto.value = '';
+    return;
+  }
+
+  fetch('/candidatos/' + candidatoId)
+    .then(res => res.json())
+    .then(data => {
+      votoTexto.value = data.nombre || data.name || `Candidato ${data.id}`;
+    })
+    .catch(err => {
+      votoTexto.value = '';
+      console.error('Error obteniendo candidato:', err);
+    });
+}
+
+function emitirVoto() {
+  const estudiante_id = document.getElementById('estudianteSelect').value;
+  const candidato_id = document.getElementById('candidatoSelect').value;
+
+  if (!estudiante_id || !candidato_id) {
+    alert('Por favor, seleccione un estudiante y un candidato.');
+    return;
+  }
+
+  fetch('/votar', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ estudiante_id: Number(estudiante_id), candidato_id: Number(candidato_id), voto: document.getElementById('votoTexto').value })
+  })
+    .then(res => res.json())
+    .then(data => {
+      alert(data.mensaje || data.message || 'Voto registrado exitosamente.');
+    })
+    .catch(err => {
+      alert('Error al emitir voto: ' + err.message);
+    });
+}
+</script>
+
+</body>
+</html>

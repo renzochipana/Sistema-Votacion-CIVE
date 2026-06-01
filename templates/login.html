@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>U-VOTO UCSM — Iniciar Sesión</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <style>
+    body { display: block; padding: 0; background: #f8fafc; animation: none; }
+    .login-tabs { display: flex; gap: 16px; margin-bottom: 32px; }
+    .login-tab { flex: 1; padding: 14px; text-align: center; font-weight: 600; font-size: 14px; cursor: pointer; transition: all 0.3s; background: #f8fafc; color: #64748b; border: 2px solid #e2e8f0; border-radius: 12px; font-family: 'Outfit', sans-serif; }
+    .login-tab.active { background: linear-gradient(135deg, #059669, #10b981); color: white; border-color: transparent; }
+    .login-panel { display: none; animation: slideUp 0.4s ease; }
+    .login-panel.active { display: block; }
+    .correo-suffix { display: flex; align-items: center; gap: 0; }
+    .correo-suffix input { border-radius: 12px 0 0 12px; border-right: none; }
+    .correo-suffix span { padding: 14px 14px; background: #f0f4f8; border: 2px solid transparent; border-left: 1px solid #e2e8f0; border-radius: 0 12px 12px 0; font-size: 13px; color: #475569; white-space: nowrap; font-weight: 500; }
+    .brand-badge { display: inline-flex; align-items: center; gap: 8px; background: rgba(255,255,255,0.15); padding: 10px 20px; border-radius: 30px; margin-bottom: 0px; font-size: 13px; font-weight: 500; letter-spacing: 1px; text-transform: uppercase; z-index: 1; }
+    .brand-badge svg { width: 16px; height: 16px; }
+  </style>
+</head>
+<body>
+
+<div class="login-wrapper">
+  <div class="login-brand">
+    <div class="circle-1"></div>
+    <div class="circle-2"></div>
+    <div class="circle-3"></div>
+    <div class="brand-badge">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
+      Cifrado CIVE-UCSM
+    </div>
+    <img src="/static/img/logo_ucsm.png" alt="Logo UCSM" style="width: 240px; height: auto; margin: 0 auto 5px auto; display: block; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.2));">
+    <h1>U-VOTO UCSM</h1>
+    <p>Sistema de Votación Electrónica Segura para la Universidad Católica de Santa María</p>
+  </div>
+
+  <div class="login-form-side">
+    <div class="form-box">
+      <div class="login-tabs">
+        <button class="login-tab active" onclick="switchTab('estudiante')">Estudiante</button>
+        <button class="login-tab" onclick="switchTab('admin')">Administrador</button>
+      </div>
+
+      <!-- Panel Estudiante -->
+      <div class="login-panel active" id="panel-estudiante">
+        <h2 style="text-align:left;margin-bottom:8px;">Acceso Estudiantil</h2>
+        <p style="text-align:left;margin-bottom:28px;">Ingresa con tu cuenta institucional UCSM</p>
+        <form onsubmit="loginEstudiante(event)">
+          <div class="input-group">
+            <label for="correo">Correo Institucional</label>
+            <div class="correo-suffix">
+              <input type="text" id="correo" placeholder="nombre.apellido" required>
+              <span>@estudiante.ucsm.edu.pe</span>
+            </div>
+          </div>
+          <div class="input-group">
+            <label for="password-est">Contraseña</label>
+            <input type="password" id="password-est" placeholder="Tu contraseña institucional" required>
+          </div>
+          <button type="submit" id="btn-login-est">Iniciar Sesión</button>
+        </form>
+      </div>
+
+      <!-- Panel Admin -->
+      <div class="login-panel" id="panel-admin">
+        <h2 style="text-align:left;margin-bottom:8px;">Panel Administrativo</h2>
+        <p style="text-align:left;margin-bottom:28px;">Acceso exclusivo para administradores del sistema</p>
+        <form onsubmit="loginAdmin(event)">
+          <div class="input-group">
+            <label for="admin-user">Usuario</label>
+            <input type="text" id="admin-user" placeholder="Usuario administrador" required>
+          </div>
+          <div class="input-group">
+            <label for="password-adm">Contraseña</label>
+            <input type="password" id="password-adm" placeholder="Contraseña de administrador" required>
+          </div>
+          <button type="submit">Acceder al Panel</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  function switchTab(tab) {
+    document.querySelectorAll('.login-tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.login-panel').forEach(p => p.classList.remove('active'));
+    
+    if (tab === 'estudiante') {
+      document.querySelectorAll('.login-tab')[0].classList.add('active');
+      document.getElementById('panel-estudiante').classList.add('active');
+    } else {
+      document.querySelectorAll('.login-tab')[1].classList.add('active');
+      document.getElementById('panel-admin').classList.add('active');
+    }
+  }
+
+  async function loginEstudiante(e) {
+    e.preventDefault();
+    const correoBase = document.getElementById('correo').value.trim();
+    const contrasena = document.getElementById('password-est').value.trim();
+    const correo = correoBase + '@estudiante.ucsm.edu.pe';
+
+    const btn = document.getElementById('btn-login-est');
+    btn.textContent = 'Verificando...';
+    btn.disabled = true;
+
+    try {
+      const res = await fetch('/login-estudiante', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ correo, contrasena })
+      });
+      const data = await res.json();
+
+      if (res.ok) {
+        localStorage.setItem('estudiante', JSON.stringify(data.estudiante));
+        window.location.href = 'portal.html';
+      } else {
+        alert(data.error || 'Error al iniciar sesión');
+        btn.textContent = 'Iniciar Sesión';
+        btn.disabled = false;
+      }
+    } catch (err) {
+      alert('Error de conexión con el servidor');
+      btn.textContent = 'Iniciar Sesión';
+      btn.disabled = false;
+    }
+  }
+
+  async function loginAdmin(e) {
+    e.preventDefault();
+    const user = document.getElementById('admin-user').value.trim();
+    const pass = document.getElementById('password-adm').value.trim();
+    
+    try {
+      const res = await fetch('/login-admin', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ usuario: user, contrasena: pass })
+      });
+      const data = await res.json();
+      if (res.ok) {
+        localStorage.setItem('admin', 'true');
+        window.location.href = 'dashboard.html';
+      } else {
+        alert(data.error || 'Credenciales incorrectas');
+      }
+    } catch (err) {
+      alert('Error de conexión con el servidor');
+    }
+  }
+
+
+</script>
+
+</body>
+</html>
