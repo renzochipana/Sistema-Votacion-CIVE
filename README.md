@@ -1,50 +1,34 @@
-# 🗳️ U-VOTO: Sistema de Votación UCSM (Cifrado CIVE)
+# U-VOTOUCSM: Sistema de Votación UCSM (Cifrado CIVE)
 
-**Estimado profesor / evaluador:**
-Este archivo contiene las instrucciones exactas paso a paso para que pueda descargar, instalar y ejecutar este sistema de votación en su propia computadora sin ningún inconveniente.
-
-## 💻 1. Requisitos Previos (Lo que debe tener instalado)
+## 1. Requisitos Previos
 El código de este sistema está desarrollado en **Python**, por lo que es obligatorio tener instalado lo siguiente en su máquina:
 
-1. **Python (Versión 3.8 o superior):** Puede descargarlo desde la [página oficial de Python](https://www.python.org/downloads/). Al instalarlo, asegúrese de marcar la casilla *"Add Python to PATH"*.
-2. **Git:** Para poder clonar el proyecto fácilmente.
+1. **Python (Versión 3.8 o superior):**
 
-## ⚙️ 2. Instalación de la Dependencia (Flask)
-Este proyecto ha sido diseñado para ser extremadamente ligero y no depende de frameworks pesados. La única librería externa que debe instalar es **Flask** (el framework web de Python).
+##  2.Instalación de la Dependencia (Flask)
 
-Abra su consola (Terminal o Símbolo del sistema) y ejecute este comando:
-```bash
+Abra su consola y ejecute este comando:
 pip install flask
-```
 
-## 🚀 3. Instrucciones de Ejecución
+## 3. Instrucciones de Ejecución
 Una vez instalado Python y Flask, siga estos pasos exactos en su consola para encender el servidor:
 
-**Paso A:** Clone (descargue) el repositorio a su computadora:
-```bash
-git clone https://github.com/renzochipana/Sistema-Votacion-CIVE.git
-```
-
 **Paso B:** Ingrese a la carpeta del proyecto recién descargado:
-```bash
 cd Sistema-Votacion-CIVE
-```
 
 **Paso C:** Ejecute el servidor de Python. 
-*(Nota: Al ejecutar este comando, el sistema creará automáticamente la base de datos `database.db` y registrará a los candidatos y estudiantes de prueba. No necesita configurar ninguna base de datos manual).*
+*(Nota: Al ejecutar este comando, el sistema creará automáticamente la base de datos `database.db` y registrará a los candidatos y estudiantes. No necesita configurar ninguna base de datos manual).*
 ```bash
 python app.py
 ```
 
-## 🌐 4. Acceso a la Plataforma
-Si el paso anterior fue exitoso, su consola dirá que el servidor está corriendo. Abra su navegador web (Google Chrome, Edge, etc.) e ingrese al siguiente enlace:
+## 4. Acceso a la Plataforma
 
-👉 **http://localhost:5000**
+**http://localhost:5000**
 
-### 🔑 Credenciales para probar el sistema:
+### Credenciales para probar el sistema:
 * **Para votar (Estudiante):**
-  * Correo: `renzo.chavez@estudiante.ucsm.edu.pe`
-  * Contraseña: `renzo2025`
+  debe verificar en la base de datos las credenciales el correo y la contraseña 
 * **Para ver resultados (Administrador):**
   * Usuario: `ucsm`
   * Contraseña: `ucsm`
